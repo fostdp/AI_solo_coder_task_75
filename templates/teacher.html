@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网课作业查收助手 - 老师端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header .subtitle {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+        
+        .notification-bar {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 350px;
+        }
+        
+        .notification-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            animation: slideInRight 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification-item.urgent {
+            border-left: 4px solid #ff6b6b;
+            background: #fff5f5;
+        }
+        
+        .notification-item.warning {
+            border-left: 4px solid #ffa94d;
+            background: #fff8e6;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tabs a {
+            padding: 10px 25px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+        
+        .nav-tabs a:hover, .nav-tabs a.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        .flash-message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="file"],
+        .form-group input[type="date"],
+        .form-group input[type="time"],
+        .form-group input[type="number"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input[type="text"]:focus,
+        .form-group input[type="date"]:focus,
+        .form-group input[type="time"]:focus,
+        .form-group input[type="number"]:focus,
+        .form-group textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .btn-success:hover {
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffa94d 0%, #ff922b 100%);
+        }
+        
+        .btn-sm {
+            padding: 7px 16px;
+            font-size: 12px;
+        }
+        
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .stats-item {
+            text-align: center;
+            padding: 0 15px;
+            border-right: 1px solid #e0e0e0;
+        }
+        
+        .stats-item:last-child {
+            border-right: none;
+        }
+        
+        .stats-item .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stats-item .label {
+            font-size: 0.85em;
+            color: #666;
+        }
+        
+        .stats-item.late .value {
+            color: #ffa94d;
+        }
+        
+        .stats-item.on-time .value {
+            color: #11998e;
+        }
+        
+        .progress-container {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .deadline-info {
+            background: linear-gradient(135deg, rgba(255,169,77,0.1) 0%, rgba(255,146,43,0.1) 100%);
+            border-radius: 10px;
+            padding: 12px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .deadline-info.urgent {
+            background: linear-gradient(135deg, rgba(255,107,107,0.1) 0%, rgba(238,90,90,0.1) 100%);
+        }
+        
+        .deadline-icon {
+            font-size: 1.5em;
+        }
+        
+        .deadline-text {
+            flex: 1;
+        }
+        
+        .deadline-text .label {
+            font-size: 0.85em;
+            color: #666;
+        }
+        
+        .deadline-text .time {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .deadline-countdown {
+            font-family: monospace;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        
+        .student-table th,
+        .student-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .student-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+            font-size: 0.85em;
+        }
+        
+        .student-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .status-submitted {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-late {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-pending {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .star-rating {
+            display: inline-flex;
+            gap: 2px;
+        }
+        
+        .star-rating .star {
+            font-size: 16px;
+            cursor: pointer;
+            color: #ddd;
+            transition: color 0.2s;
+        }
+        
+        .star-rating .star.filled {
+            color: #ffc107;
+        }
+        
+        .star-rating .star:hover {
+            color: #ffc107;
+        }
+        
+        .star-rating.readonly .star {
+            cursor: default;
+        }
+        
+        .assignments-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .assignment-card {
+            flex: 1;
+            min-width: 220px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .assignment-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+        
+        .assignment-card h3 {
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 1em;
+        }
+        
+        .assignment-card p {
+            color: #666;
+            font-size: 0.8em;
+            margin-bottom: 5px;
+        }
+        
+        .assignment-card .deadline {
+            color: #ffa94d;
+            font-weight: 500;
+        }
+        
+        .assignment-card .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 1024px) {
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .stats-item {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+                padding: 10px 0;
+            }
+            
+            .stats-item:last-child {
+                border-bottom: none;
+            }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state p {
+            margin-top: 10px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+        }
+        
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .rating-modal .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .rating-modal .stars .star {
+            font-size: 2.5em;
+            cursor: pointer;
+            color: #ddd;
+            transition: color 0.2s;
+        }
+        
+        .rating-modal .stars .star.selected,
+        .rating-modal .stars .star:hover {
+            color: #ffc107;
+        }
+        
+        .rating-modal textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .help-text {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="notification-bar" id="notificationBar"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📚 网课作业查收助手</h1>
+            <p class="subtitle">轻松管理学生作业提交</p>
+        </div>
+        
+        <div class="nav-tabs">
+            <a href="{{ url_for('teacher') }}" class="active">老师管理</a>
+            <a href="{{ url_for('student') }}">学生提交</a>
+        </div>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash-message success">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <div class="two-columns">
+            <div>
+                <div class="card">
+                    <h2>导入学生名单</h2>
+                    <form action="{{ url_for('import_excel') }}" method="POST" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Excel文件</label>
+                            <input type="file" name="file" accept=".xlsx,.xls" required>
+                            <p class="help-text">格式：第一列学号，第二列姓名，第三列邮箱（可选），第一行为表头</p>
+                        </div>
+                        <button type="submit" class="btn">导入学生</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="confirmClear()">清空学生</button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2>创建新作业</h2>
+                    <form action="{{ url_for('create_assignment') }}" method="POST">
+                        <div class="form-group">
+                            <label>作业标题 *</label>
+                            <input type="text" name="title" placeholder="例如：第一章课后习题" required>
+                        </div>
+                        <div class="form-group">
+                            <label>作业描述</label>
+                            <textarea name="description" placeholder="作业要求、注意事项等说明..."></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>截止日期</label>
+                                <input type="date" name="deadline_date">
+                            </div>
+                            <div class="form-group">
+                                <label>截止时间</label>
+                                <input type="time" name="deadline_time" value="23:59">
+                            </div>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="allow_late" name="allow_late">
+                            <label for="allow_late">允许迟交</label>
+                        </div>
+                        <div class="form-row" id="lateGraceRow" style="display: none;">
+                            <div class="form-group">
+                                <label>迟交宽限时间（分钟）</label>
+                                <input type="number" name="late_grace_minutes" value="0" min="0">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">发布作业</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div>
+                {% if assignments %}
+                <div class="card">
+                    <h2>历史作业</h2>
+                    <div class="assignments-list">
+                        {% for assignment in assignments %}
+                        <div class="assignment-card {% if assignment.is_active %}active{% endif %}">
+                            <h3>
+                                {% if assignment.is_active %}📌 {% endif %}
+                                {{ assignment.title }}
+                            </h3>
+                            {% if assignment.deadline %}
+                            <p class="deadline">
+                                ⏰ 截止: {{ assignment.deadline.strftime('%Y-%m-%d %H:%M') }}
+                                {% if assignment.allow_late %}
+                                <span style="color: #11998e; font-weight: normal;">(可迟交)</span>
+                                {% endif %}
+                            </p>
+                            {% endif %}
+                            {% if assignment.description %}
+                            <p>{{ assignment.description[:50] }}{% if assignment.description|length > 50 %}...{% endif %}</p>
+                            {% endif %}
+                            <p>创建时间: {{ assignment.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <div class="actions">
+                                {% if not assignment.is_active %}
+                                <a href="{{ url_for('switch_assignment', assignment_id=assignment.id) }}" class="btn btn-sm">设为当前</a>
+                                {% endif %}
+                                <a href="{{ url_for('download_all', assignment_id=assignment.id) }}" class="btn btn-success btn-sm">下载</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if active_assignment %}
+        <div class="card">
+            <h2>当前作业：{{ active_assignment.title }}</h2>
+            
+            {% if active_assignment.description %}
+            <p style="margin-bottom: 15px; color: #666;">{{ active_assignment.description }}</p>
+            {% endif %}
+            
+            {% if active_assignment.deadline %}
+            <div class="deadline-info {% if remaining_time and remaining_time.total_seconds() < 3600 %}urgent{% endif %}">
+                <div class="deadline-icon">⏰</div>
+                <div class="deadline-text">
+                    <div class="label">截止时间</div>
+                    <div class="time">{{ active_assignment.deadline.strftime('%Y-%m-%d %H:%M') }}</div>
+                </div>
+                {% if remaining_time %}
+                <div class="deadline-countdown" id="countdown">
+                    剩余: {{ remaining_time.total_seconds() // 3600|int }}时{{ (remaining_time.total_seconds() % 3600) // 60|int }}分
+                </div>
+                {% else %}
+                <div class="deadline-countdown" style="color: #ff6b6b;">
+                    {% if active_assignment.allow_late and active_assignment.late_grace_minutes > 0 %}
+                    {% set now_time = now.timestamp() %}
+                    {% set deadline_with_grace = active_assignment.deadline.timestamp() + active_assignment.late_grace_minutes * 60 %}
+                    {% if now_time < deadline_with_grace %}
+                    已截止，但可迟交
+                    {% else %}
+                    已截止
+                    {% endif %}
+                    {% else %}
+                    已截止
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% if active_assignment.allow_late %}
+                <span class="status-badge status-late">允许迟交 {{ active_assignment.late_grace_minutes }} 分钟</span>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            <div class="stats-bar">
+                <div class="stats-item on-time">
+                    <div class="value">{{ on_time }}</div>
+                    <div class="label">按时提交</div>
+                </div>
+                <div class="stats-item late">
+                    <div class="value">{{ late }}</div>
+                    <div class="label">迟交</div>
+                </div>
+                <div class="stats-item">
+                    <div class="value">{{ submitted }}</div>
+                    <div class="label">合计提交</div>
+                </div>
+                <div class="stats-item">
+                    <div class="value">{{ total }}</div>
+                    <div class="label">总人数</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ ratio }}%;">{{ "%.1f"|format(ratio) }}%</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('download_all', assignment_id=active_assignment.id) }}" class="btn btn-success">下载全部</a>
+            </div>
+            
+            {% if students %}
+            <div style="overflow-x: auto;">
+                <table class="student-table">
+                    <thead>
+                        <tr>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>提交状态</th>
+                            <th>提交时间</th>
+                            <th>评分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        {% set submission = submission_dict.get(student.id) %}
+                        <tr>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>
+                                {% if submission and submission.is_submitted %}
+                                    {% if submission.is_late %}
+                                    <span class="status-badge status-late">⏰ 迟交</span>
+                                    {% else %}
+                                    <span class="status-badge status-submitted">✅ 已提交</span>
+                                    {% endif %}
+                                {% else %}
+                                <span class="status-badge status-pending">⏳ 未提交</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if submission and submission.is_submitted %}
+                                {{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if submission and submission.is_submitted %}
+                                <div class="star-rating readonly" data-submission-id="{{ submission.id }}">
+                                    {% for i in range(1, 6) %}
+                                    <span class="star {% if submission.rating and submission.rating >= i %}filled{% endif %}">★</span>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    {% if submission and submission.is_submitted %}
+                                    <a href="{{ url_for('download_submission', submission_id=submission.id) }}" class="btn btn-sm">下载</a>
+                                    <button class="btn btn-warning btn-sm" onclick="openRatingModal({{ submission.id }}, '{{ student.name }}', {{ submission.rating or 0 }})">评分</button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <h3>还没有导入学生名单</h3>
+                <p>请先通过Excel导入学生信息</p>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="empty-state">
+                <h3>还没有创建作业</h3>
+                <p>请先创建一个新的作业任务</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="modal" id="ratingModal">
+        <div class="modal-content rating-modal">
+            <div class="modal-header">
+                <h3>作业评分</h3>
+                <button class="modal-close" onclick="closeRatingModal()">&times;</button>
+            </div>
+            <p><strong>学生：</strong><span id="ratingStudentName"></span></p>
+            <div class="stars" id="ratingStars">
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+            </div>
+            <form id="ratingForm" method="POST">
+                <input type="hidden" name="submission_id" id="ratingSubmissionId">
+                <input type="hidden" name="rating" id="ratingValue" value="0">
+                <div class="form-group">
+                    <label>评语（可选）</label>
+                    <textarea name="feedback" id="ratingFeedback" placeholder="给学生的评语..."></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">保存评分</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function confirmClear() {
+            if (confirm('确定要清空所有学生数据吗？此操作不可恢复。')) {
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '{{ url_for("clear_students") }}';
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        var allowLateCheckbox = document.getElementById('allow_late');
+        var lateGraceRow = document.getElementById('lateGraceRow');
+        if (allowLateCheckbox) {
+            allowLateCheckbox.addEventListener('change', function() {
+                lateGraceRow.style.display = this.checked ? 'grid' : 'none';
+            });
+        }
+        
+        {% if active_assignment and active_assignment.deadline %}
+        {% if remaining_time %}
+        var totalSeconds = {{ remaining_time.total_seconds() }};
+        var countdownEl = document.getElementById('countdown');
+        
+        if (countdownEl) {
+            function updateCountdown() {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    var hours = Math.floor(totalSeconds / 3600);
+                    var minutes = Math.floor((totalSeconds % 3600) / 60);
+                    var seconds = Math.floor(totalSeconds % 60);
+                    countdownEl.textContent = '剩余: ' + hours + '时' + minutes + '分' + seconds + '秒';
+                    
+                    if (totalSeconds < 3600) {
+                        countdownEl.style.color = '#ff6b6b';
+                    }
+                } else {
+                    countdownEl.textContent = '已截止';
+                    countdownEl.style.color = '#ff6b6b';
+                    clearInterval(countdownInterval);
+                }
+            }
+            
+            var countdownInterval = setInterval(updateCountdown, 1000);
+            updateCountdown();
+        }
+        {% endif %}
+        {% endif %}
+        
+        function showNotification(message, type) {
+            var bar = document.getElementById('notificationBar');
+            var notification = document.createElement('div');
+            notification.className = 'notification-item ' + type;
+            notification.innerHTML = message;
+            bar.appendChild(notification);
+            
+            setTimeout(function() {
+                notification.style.animation = 'slideInRight 0.3s ease reverse';
+                setTimeout(function() {
+                    notification.remove();
+                }, 300);
+            }, 5000);
+        }
+        
+        function checkNotifications() {
+            fetch('{{ url_for("get_notifications") }}')
+                .then(function(response) { return response.json(); })
+                .then(function(notifications) {
+                    notifications.forEach(function(n) {
+                        showNotification(n.message, n.type);
+                    });
+                });
+        }
+        
+        {% if active_assignment %}
+        setInterval(checkNotifications, 60000);
+        {% endif %}
+        
+        var currentRating = 0;
+        var ratingStars = document.querySelectorAll('#ratingStars .star');
+        
+        ratingStars.forEach(function(star) {
+            star.addEventListener('click', function() {
+                currentRating = parseInt(this.dataset.value);
+                document.getElementById('ratingValue').value = currentRating;
+                updateStarsDisplay();
+            });
+            
+            star.addEventListener('mouseenter', function() {
+                var value = parseInt(this.dataset.value);
+                ratingStars.forEach(function(s, i) {
+                    s.classList.toggle('selected', i < value);
+                });
+            });
+        });
+        
+        document.getElementById('ratingStars').addEventListener('mouseleave', function() {
+            updateStarsDisplay();
+        });
+        
+        function updateStarsDisplay() {
+            ratingStars.forEach(function(s, i) {
+                s.classList.toggle('selected', i < currentRating);
+            });
+        }
+        
+        function openRatingModal(submissionId, studentName, currentRatingValue) {
+            document.getElementById('ratingSubmissionId').value = submissionId;
+            document.getElementById('ratingStudentName').textContent = studentName;
+            document.getElementById('ratingValue').value = currentRatingValue;
+            currentRating = currentRatingValue;
+            updateStarsDisplay();
+            document.getElementById('ratingFeedback').value = '';
+            document.getElementById('ratingModal').classList.add('show');
+            
+            document.getElementById('ratingForm').action = '/rate_submission/' + submissionId;
+        }
+        
+        function closeRatingModal() {
+            document.getElementById('ratingModal').classList.remove('show');
+        }
+        
+        document.getElementById('ratingModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeRatingModal();
+            }
+        });
+        
+        document.querySelectorAll('.star-rating:not(.readonly) .star').forEach(function(star) {
+            star.addEventListener('click', function() {
+                var container = this.closest('.star-rating');
+                var submissionId = container.dataset.submissionId;
+                var rating = parseInt(this.dataset.value);
+                openRatingModal(submissionId, '', rating);
+            });
+        });
+    </script>
+</body>
+</html>
